@@ -10,8 +10,6 @@ import com.example.demo.shared.constants.AppConstants;
 import com.example.demo.shared.utils.EncryptedPasswordUtils;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Objects;
@@ -21,8 +19,6 @@ import java.util.Objects;
 @Tag(name = "Login Controller")
 @RequiredArgsConstructor
 public class LoginController {
-
-  @Autowired AuthenticationManager authenticationManager;
 
   private final JwtTokenProvider tokenProvider;
 

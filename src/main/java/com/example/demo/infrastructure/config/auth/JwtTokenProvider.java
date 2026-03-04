@@ -1,11 +1,13 @@
 package com.example.demo.infrastructure.config.auth;
 
-import com.example.demo.shared.constants.AppConstants;
 import io.jsonwebtoken.*;
+import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.security.SecurityException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.Objects;
@@ -20,12 +22,16 @@ public class JwtTokenProvider {
   @Value("${com.example.demo.jwtExpirationMs}")
   private int jwtExpirationMs;
 
+  private SecretKey getSigningKey() {
+    return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+  }
+
   public String generateJwtToken(Long userId) {
     return Jwts.builder()
-        .setSubject(userId.toString())
-        .setIssuedAt(new Date())
-        .setExpiration(new Date(new Date().getTime() + jwtExpirationMs))
-        .signWith(SignatureAlgorithm.HS256, jwtSecret.getBytes(StandardCharsets.UTF_8))
+        .subject(userId.toString())
+        .issuedAt(new Date())
+        .expiration(new Date(new Date().getTime() + jwtExpirationMs))
+        .signWith(getSigningKey())
         .compact();
   }
 
@@ -33,10 +39,11 @@ public class JwtTokenProvider {
     if (Objects.isNull(jwt)) return null;
     try {
       return Jwts.parser()
-          .setSigningKey(jwtSecret.getBytes(StandardCharsets.UTF_8))
-          .parseClaimsJws(jwt)
-          .getBody();
-    } catch (SignatureException e) {
+          .verifyWith(getSigningKey())
+          .build()
+          .parseSignedClaims(jwt)
+          .getPayload();
+    } catch (SecurityException e) {
       log.error("Invalid JWT signature: {}", e.getMessage());
     } catch (MalformedJwtException e) {
       log.error("Invalid JWT token: {}", e.getMessage());

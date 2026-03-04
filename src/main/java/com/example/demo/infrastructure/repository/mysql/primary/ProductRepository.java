@@ -1,7 +1,7 @@
 package com.example.demo.infrastructure.repository.mysql.primary;
 
 import com.example.demo.infrastructure.repository.mysql.entity.ProductEntity;
-import feign.Param;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
