@@ -3,7 +3,7 @@ package com.example.demo.infrastructure.config;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CachingConfigurer;
-import org.springframework.cache.annotation.CachingConfigurerSupport;
+
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.cache.interceptor.CacheErrorHandler;
 import org.springframework.context.annotation.Bean;
@@ -20,7 +20,7 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 @Configuration
-public class CacheConfig extends CachingConfigurerSupport implements CachingConfigurer {
+public class CacheConfig implements CachingConfigurer {
 
   public static final String CACHE_REDIS = "CACHE_REDIS";
   public static final String CACHE_LOCAL = "CACHE_LOCAL";

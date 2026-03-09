@@ -7,11 +7,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -22,8 +23,8 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled = true)
-public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+@EnableMethodSecurity
+public class WebSecurityConfig {
 
   @Value("${spring.main.web-application-type}")
   private String applicationType;
@@ -53,27 +54,35 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
   }
 
   @Bean
-  @Override
-  public AuthenticationManager authenticationManagerBean() throws Exception {
-    // Get AuthenticationManager bean
-    return super.authenticationManagerBean();
+  public AuthenticationManager authenticationManager(
+      AuthenticationConfiguration authenticationConfiguration) throws Exception {
+    return authenticationConfiguration.getAuthenticationManager();
   }
 
-  @Override
-  protected void configure(HttpSecurity http) throws Exception {
+  @Bean
+  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     if (applicationType.equals(WEB_APPLICATION_TYPE)) {
-      http.cors().configurationSource(corsConfigurationSource()).and().csrf().disable();
-      http.authorizeRequests()
-          .antMatchers(AUTH_WHITELIST).permitAll()
-          .antMatchers("/api/admin/**").hasRole("ADMIN")
-          .antMatchers("/api/db/**").hasAnyRole("ADMIN", "DBA")
-          .anyRequest().authenticated();
-      http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
-      http.exceptionHandling().authenticationEntryPoint(authEntryPointJwt);
-      http.addFilterBefore(
-          fixedTokenAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
-      http.addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
+      http
+          .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+          .csrf(csrf -> csrf.disable())
+          .authorizeHttpRequests(auth -> auth
+              .requestMatchers(AUTH_WHITELIST).permitAll()
+              .requestMatchers("/api/admin/**").hasRole("ADMIN")
+              .requestMatchers("/api/db/**").hasAnyRole("ADMIN", "DBA")
+              .anyRequest().authenticated()
+          )
+          .sessionManagement(session ->
+              session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+          )
+          .exceptionHandling(exceptions ->
+              exceptions.authenticationEntryPoint(authEntryPointJwt)
+          )
+          .addFilterBefore(
+              fixedTokenAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)
+          .addFilterBefore(
+              jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
     }
+    return http.build();
   }
 
   @Bean

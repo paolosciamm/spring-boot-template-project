@@ -18,8 +18,8 @@ public class Authenticator {
 
   public CustomUserDetails getAuthUserDetails() {
     Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    if (principal instanceof CustomUserDetails) {
-      return (CustomUserDetails) principal;
+    if (principal instanceof CustomUserDetails userDetails) {
+      return userDetails;
     }
     return null;
   }

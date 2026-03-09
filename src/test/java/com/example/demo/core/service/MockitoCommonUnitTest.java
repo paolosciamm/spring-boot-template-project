@@ -2,26 +2,26 @@ package com.example.demo.core.service;
 
 import com.example.demo.core.adapter.DefaultUserAdapter;
 import com.example.demo.infrastructure.config.auth.CustomUserDetails;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class MockitoCommonUnitTest {
 
   @InjectMocks @Spy private DefaultUserService userService;
 
   @Mock private DefaultUserAdapter userAdapter;
 
-  @Before
-  public void setUp() {
+  @BeforeEach
+  void setUp() {
     // run setup for each test case
   }
 
@@ -31,7 +31,7 @@ public class MockitoCommonUnitTest {
    * - verify method calling times from a bean
    */
   @Test
-  public void getUserDetailByUserIdTest() {
+  void getUserDetailByUserIdTest() {
     CustomUserDetails userDetails =
         CustomUserDetails.builder().userId(123L).username("hieupd").build();
     // mock a method in a bean to return
@@ -50,7 +50,7 @@ public class MockitoCommonUnitTest {
 
   /** mock a method of a bean to throw an exception */
   @Test
-  public void getUserDetailByUserIdFailureTest() {
+  void getUserDetailByUserIdFailureTest() {
     // when().thenThrow() won't compile without a return value (non-void methods)
     when(userAdapter.getUserDetailByUserId(any())).thenThrow(new RuntimeException());
     CustomUserDetails actualUserDetails = null;
@@ -69,7 +69,7 @@ public class MockitoCommonUnitTest {
    *  - need to use @Spy to mock or verify methods of an instance
    */
   @Test
-  public void mockVoidMethodDoNothingTest() {
+  void mockVoidMethodDoNothingTest() {
     doNothing().when(userService).voidMethodForUnitTesting();
     userService.feature1();
     // feature2 calls == 1 because voidMethodForUnitTesting did nothing
@@ -83,7 +83,7 @@ public class MockitoCommonUnitTest {
    *  - need to use @Spy to mock or verify methods of an instance
    */
   @Test
-  public void mockVoidMethodThrowExceptionTest() {
+  void mockVoidMethodThrowExceptionTest() {
     // need to use doThrow() for void methods
     doThrow(new RuntimeException()).when(userService).voidMethodForUnitTesting();
     try {
